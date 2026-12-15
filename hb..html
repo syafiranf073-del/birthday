@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — Timeless Memories</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
+
+    :root {
+      --text-light: #fcfaf7;
+      --text-soft: rgba(252, 250, 247, 0.92);
+      --gold-accent: #e5c185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0e0c0a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      color: var(--text-light);
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* SAMPUL PEMBUKA ELEGAN (1 KLIK LANGSUNG MUSIK + ANIMASI FOTO) */
+    .welcome-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 45%, #1c1814 0%, #0b0908 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    .welcome-cover.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold-accent);
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 500;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .cover-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: rgba(252, 250, 247, 0.75);
+      margin-bottom: 30px;
+    }
+
+    .open-story-btn {
+      background: var(--gold-accent);
+      color: #161412;
+      border: none;
+      padding: 15px 36px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 35px rgba(229, 193, 133, 0.35);
+      transition: transform 0.3s ease, filter 0.3s ease;
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    .open-story-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.06);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 28px rgba(229, 193, 133, 0.28); }
+      50% { box-shadow: 0 14px 42px rgba(229, 193, 133, 0.55); }
+    }
+
+    /* 1. KOLASE FOTO YANG MUNCUL SATU PER SATU & TERKUMPUL */
+    .bg-collage-wrapper {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 230px;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .bg-collage-wrapper.gathered {
+      animation: slowDrift 28s ease-in-out infinite alternate;
+    }
+
+    @keyframes slowDrift {
+      0% { transform: scale(1.03) translate(0px, 0px) rotate(-1deg); }
+      100% { transform: scale(1.08) translate(-10px, -8px) rotate(0.5deg); }
+    }
+
+    @media (max-width: 768px) {
+      .bg-collage-wrapper {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 185px;
+      }
+    }
+
+    .bg-collage-item {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      filter: contrast(105%) saturate(95%) brightness(90%);
+      opacity: 0;
+      transform: scale(1.24) translateY(25px) rotate(var(--rot, 0deg));
+      transition: 
+        opacity 0.75s ease,
+        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 1.4s ease;
+    }
+
+    .bg-collage-item.appeared {
+      opacity: 1;
+      transform: scale(1) translateY(0) rotate(var(--rot, 0deg));
+    }
+
+    .bg-collage-wrapper.dimmed .bg-collage-item {
+      filter: contrast(103%) saturate(88%) brightness(62%);
+    }
+
+    /* 2. GRADASI HALUS TANPA KOTAK */
+    .seamless-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(
+        circle at 50% 50%, 
+        rgba(12, 10, 9, 0.58) 0%, 
+        rgba(12, 10, 9, 0.32) 48%, 
+        rgba(10, 8, 7, 0.72) 100%
+      );
+      opacity: 0;
+      transition: opacity 1.3s ease;
+      pointer-events: none;
+    }
+
+    .seamless-vignette.active {
+      opacity: 1;
+    }
+
+    #sparkle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Tombol Mute/Unmute Kecil Pojok Kanan Atas */
+    .floating-music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      background: rgba(20, 18, 16, 0.45);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(229, 193, 133, 0.4);
+      color: var(--gold-accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .floating-music-btn:hover {
+      background: var(--gold-accent);
+      color: #161412;
+    }
+
+    /* 3. AREA UCAPAN TANPA KOTAK (LANGSUNG MENYATU DI ATAS FOTO) */
+    .integrated-wish-layer {
+      position: relative;
+      z-index: 5;
+      max-width: 580px;
+      width: 100%;
+      text-align: center;
+      padding: 16px 20px;
+      opacity: 0;
+      transform: translateY(24px) scale(0.96);
+      pointer-events: none;
+      transition: 
+        opacity 1.2s ease,
+        transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .integrated-wish-layer.show-wish {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: var(--gold-accent);
+      font-weight: 500;
+      margin-bottom: 18px;
+      display: block;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .floating-portrait {
+      position: relative;
+      width: 132px;
+      height: 160px;
+      margin: 0 auto 20px;
+      padding: 5px;
+      border-radius: 90px 90px 18px 18px;
+      border: 1px solid rgba(229, 193, 133, 0.65);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      transition: transform 0.4s ease, border-color 0.3s ease;
+    }
+
+    .floating-portrait:hover {
+      transform: translateY(-4px) scale(1.03);
+      border-color: var(--gold-accent);
+    }
+
+    .floating-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      border-radius: 84px 84px 14px 14px;
+      display: block;
+    }
+
+    .photo-tag {
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 16, 14, 0.82);
+      border: 1px solid rgba(229, 193, 133, 0.45);
+      padding: 2px 15px;
+      border-radius: 999px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--gold-accent);
+      white-space: nowrap;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: 1.85rem;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.9);
+    }
+
+    .recipient-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.75rem;
+      font-weight: 500;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: 18px;
+      display: block;
+      text-shadow: 
+        0 4px 28px rgba(0, 0, 0, 0.95),
+        0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .hairline-divider {
+      width: 64px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-accent), transparent);
+      margin: 0 auto 18px;
+    }
+
+    .message {
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: #ffffff;
+      font-weight: 300;
+      padding: 0 8px;
+      text-shadow: 
+        0 2px 16px rgba(0, 0, 0, 0.95),
+        0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Sampul Pembuka (1 Kali Klik = Lagu Otomatis Jalan + Foto Bermunculan) -->
+  <div class="welcome-cover" id="welcome-cover">
+    <span class="cover-eyebrow">Special For You</span>
+    <h2 class="cover-title">Gita Nafisa</h2>
+    <p class="cover-sub">A little piece of your special day</p>
+    <button class="open-story-btn" onclick="startExperience()">KLIK DISINII ✨</button>
+  </div>
+
+  <!-- Suara Lagu dari File Video images/vd1 -->
+  <video id="bg-video-audio" loop playsinline preload="auto" style="display:none;">
+    <source src="images/vd1.mp4" type="video/mp4" />
+    <source src="images/vd1.mov" type="video/quicktime" />
+    <source src="images/vd1.webm" type="video/webm" />
+  </video>
+
+  <!-- Tombol Mute/Unmute Kecil Pojok Kanan Atas -->
+  <button class="floating-music-btn" id="music-btn" onclick="toggleBgMusic()">
+    ♫ Lagu Aktif
+  </button>
+
+  <!-- Kolase Foto yang Muncul Satu per Satu -->
+  <div class="bg-collage-wrapper" id="bg-collage"></div>
+  <div class="seamless-vignette" id="seamless-vignette"></div>
+
+  <!-- Partikel Cahaya Emas -->
+  <canvas id="sparkle-canvas"></canvas>
+
+  <!-- Ucapan Tanpa Kotak (Langsung Menyatu dengan Foto-Fotonya) -->
+  <main class="integrated-wish-layer" id="greeting-layer">
+    <span class="eyebrow">A Celebration of Our Memories</span>
+
+    <div class="floating-portrait">
+      <img 
+        id="display-photo" 
+        src="images/foto4.jpeg" 
+        alt="Portrait"
+        onerror="tryNextExtension(this)"
+      />
+      <span class="photo-tag" id="display-tag">Chapter Baru</span>
+    </div>
+
+    <h1>Happy Birthday,</h1>
+    <span class="recipient-name" id="display-name">Gita Nafisa</span>
+
+    <div class="hairline-divider"></div>
+    <p class="message" id="display-message">
+      Nggak kerasa waktu jalan cepat banget dan kamu udah nambah usia lagi aja. Di hari spesial ini, aku cuma mau bilang thank you for always being there, makasih udah selalu jadi pendengar yang baik, teman diskusi yang seru, dan support system terbaik di segala situasi. I’m really grateful to have a friend like you in my life. Semoga di usia yang baru ini, semua hal baik selalu datang ke kamu—kesehatan, kebahagiaan, rezeki yang lancar, dan ketenangan hati. Apa pun goals dan mimpi yang lagi kamu kejar sekarang, semoga semuanya dimudahkan satu per satu. Keep shining, stay humble, and never stop being the amazing person you are. Sekali lagi, selamat ulang tahun! Have a blast today!
+    </p>
+  </main>
+
+  <script>
+    const gatheringPhotos = [
+      'images/1.jpg',
+      'images/2.jpg',
+      'images/3.jpg',
+      'images/4.jpg',
+      'images/5.jpg',
+      'images/6.jpg',
+      'images/foto1.jpg',
+      'images/foto2.jpg',
+      'images/foto3.jpg',
+      'images/foto4.jpg',
+      'images/foto2.jpg',
+      'images/foto4.jpg'
+    ];
+
+    function tryNextExtension(img) {
+      const step = parseInt(img.dataset.step || '0', 10);
+      const extensions = ['.jpeg', '.png', '.webp'];
+      if (step < extensions.length) {
+        img.dataset.step = String(step + 1);
+        img.src = img.src.replace(/\.(jpg|jpeg|png|webp)$/i, extensions[step]);
+      } else {
+        img.onerror = null;
+      }
+    }
+
+    const bgVideo = document.getElementById('bg-video-audio');
+    const musicBtn = document.getElementById('music-btn');
+
+    function startExperience() {
+      document.getElementById('welcome-cover').classList.add('hidden');
+
+      bgVideo.muted = false;
+      bgVideo.volume = 0.9;
+      bgVideo.play().then(() => {
+        musicBtn.innerText = '♫ Lagu Aktif';
+      }).catch(() => {
+        musicBtn.innerText = '▶ Putar Lagu';
+      });
+
+      playGatheringSequence();
+    }
+
+    function toggleBgMusic() {
+      if (bgVideo.paused) {
+        bgVideo.play();
+        musicBtn.innerText = '♫ Lagu Aktif';
+      } else {
+        bgVideo.pause();
+        musicBtn.innerText = '🔇 Lagu Dijeda';
+      }
+    }
+
+    let sequenceTimers = [];
+
+    function playGatheringSequence() {
+      sequenceTimers.forEach(t => clearTimeout(t));
+      sequenceTimers = [];
+
+      const container = document.getElementById('bg-collage');
+      const vignette = document.getElementById('seamless-vignette');
+      const wishLayer = document.getElementById('greeting-layer');
+
+      container.innerHTML = '';
+      container.classList.remove('dimmed', 'gathered');
+      vignette.classList.remove('active');
+      wishLayer.classList.remove('show-wish');
+
+      const totalSlots = 16;
+      const order = Array.from({ length: totalSlots }, (_, idx) => idx);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+
+      const items = [];
+      for (let i = 0; i < totalSlots; i++) {
+        const img = document.createElement('img');
+        img.className = 'bg-collage-item';
+        img.src = gatheringPhotos[i % gatheringPhotos.length];
+        img.alt = '';
+        const randomRot = (Math.random() * 4 - 2).toFixed(1) + 'deg';
+        img.style.setProperty('--rot', randomRot);
+        img.onerror = function() {
+          tryNextExtension(this);
+        };
+        container.appendChild(img);
+        items.push(img);
+      }
+
+      const stepDelay = 300;
+      order.forEach((slotIndex, step) => {
+        const t = setTimeout(() => {
+          items[slotIndex].classList.add('appeared');
+          spawnParticles(5, false);
+        }, 300 + step * stepDelay);
+        sequenceTimers.push(t);
+      });
+
+      const totalGatheringTime = 300 + totalSlots * stepDelay + 600;
+      const wishTimer = setTimeout(() => {
+        container.classList.add('dimmed', 'gathered');
+        vignette.classList.add('active');
+        wishLayer.classList.add('show-wish');
+        spawnParticles(80, true);
+      }, totalGatheringTime);
+      sequenceTimers.push(wishTimer);
+    }
+
+    const canvas = document.getElementById('sparkle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const goldPalette = [
+      'rgba(229, 193, 133, 0.85)',
+      'rgba(255, 240, 210, 0.75)',
+      'rgba(212, 168, 102, 0.65)',
+      'rgba(255, 255, 255, 0.7)'
+    ];
+
+    function spawnParticles(count = 30, burst = false) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: burst ? canvas.width / 2 + (Math.random() - 0.5) * 200 : Math.random() * canvas.width,
+          y: burst ? canvas.height / 2 + (Math.random() - 0.5) * 140 : Math.random() * canvas.height,
+          radius: burst ? 1.5 + Math.random() * 2.5 : 0.8 + Math.random() * 1.8,
+          color: goldPalette[Math.floor(Math.random() * goldPalette.length)],
+          vx: burst ? (Math.random() - 0.5) * 3.8 : (Math.random() - 0.5) * 0.3,
+          vy: burst ? -1.5 - Math.random() * 3.2 : -0.25 - Math.random() * 0.45,
+          alpha: 1,
+          decay: burst ? 0.011 + Math.random() * 0.01 : 0.0025
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0 || p.y < -10) {
+          particles.splice(i, 1);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      if (particles.length < 25) {
+        spawnParticles(4, false);
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    spawnParticles(28, false);
+    animateParticles();
+  </script>
+</body>
+</html>
